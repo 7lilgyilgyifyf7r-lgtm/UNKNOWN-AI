@@ -1,0 +1,39 @@
+name: Build UNKNOWN AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract project
+        run: unzip UNKNOWN_AI_Android_v0.1_source.zip
+
+      - name: Build APK
+        working-directory: UNKNOWN_AI_Android
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNKNOWN-AI-APK
+          path: UNKNOWN_AI_Android/app/build/outputs/apk/debug/app-debug.apk
